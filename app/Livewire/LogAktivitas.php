@@ -132,6 +132,7 @@ class LogAktivitas extends Component
             'baris' => $baris,
             'aktif' => $aktif,
             'penggunaOpsi' => $this->penggunaOpsi,
+            'pegawai' => LabelAktivitas::namaPegawai($baris->getCollection()),
         ])->title('Log Aktivitas');
     }
 }

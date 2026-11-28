@@ -71,7 +71,7 @@
                     <x-ui.th>IP</x-ui.th>
                 </x-slot:head>
                 @foreach ($baris as $a)
-                    <x-app.log-aktivitas-baris :a="$a" />
+                    <x-app.log-aktivitas-baris :a="$a" :pegawai="$pegawai" />
                 @endforeach
             </x-ui.table>
             <x-ui.pagination :paginator="$baris" :perPageOptions="[]" class="mt-4" />

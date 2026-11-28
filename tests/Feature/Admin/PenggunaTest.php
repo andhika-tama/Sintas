@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Actions\Auth\RequireIrbanPasswordChange;
 use App\Actions\Pengguna\AturUlangKataSandi;
 use App\Actions\Pengguna\SimpanPengguna;
 use App\Enums\Role;
 use App\Livewire\Admin\Pengguna;
+use App\Models\Aktivitas;
 use App\Models\Irban;
 use App\Models\User;
+use App\Support\LabelAktivitas;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -202,6 +205,41 @@ class PenggunaTest extends TestCase
         $this->assertSame($hash, $this->admin->fresh()->password);
         $this->expectException(ValidationException::class);
         app(AturUlangKataSandi::class)->handle($this->admin, $this->admin, 'Sementara1');
+    }
+
+    public function test_wajibkan_semua_irban_lewat_dialog(): void
+    {
+        $irban = Irban::factory()->create();
+        $a = User::factory()->irban()->create(['irban_id' => $irban->id, 'remember_token' => 'lama-a']);
+        $b = User::factory()->irban()->create(['irban_id' => $irban->id, 'wajib_ganti_password' => true]);
+        $p = User::factory()->pimpinan()->create();
+
+        $this->actingAs($this->admin)->get('/admin/pengguna')->assertOk()->assertSee('Wajibkan semua akun Irban mengganti kata sandi');
+        Livewire::actingAs($this->admin)->test(Pengguna::class)
+            ->set('wajibOpen', true)->assertSee('Semua')->assertSee('2 akun Irban')
+            ->call('wajibkanIrban')->assertSet('wajibOpen', false)
+            ->assertDispatched('toast', type: 'success', message: '2 akun Irban wajib mengganti kata sandi saat masuk berikutnya.');
+
+        $this->assertTrue($a->fresh()->wajib_ganti_password);
+        $this->assertNull($a->fresh()->remember_token);
+        $this->assertTrue($b->fresh()->wajib_ganti_password);
+        $this->assertFalse((bool) $p->fresh()->wajib_ganti_password);
+
+        // One log row per account, including the one that was already flagged; caused by the Admin.
+        $log = Aktivitas::where('event', 'pengguna.wajib_ganti_kata_sandi')->get();
+        $this->assertEqualsCanonicalizing([$a->id, $b->id], $log->pluck('subject_id')->all());
+        $this->assertTrue($log->every(fn ($r) => $r->causer_id === $this->admin->id));
+        $this->assertSame('Diwajibkan ganti kata sandi', LabelAktivitas::aksi('pengguna.wajib_ganti_kata_sandi'));
+
+        auth()->logout();
+        $this->post('/masuk', ['username' => $a->username, 'password' => 'password']);
+        $this->get('/irban')->assertRedirect('/perbarui-kata-sandi');
+    }
+
+    public function test_wajibkan_irban_hanya_admin(): void
+    {
+        $this->assertThrows(fn () => app(RequireIrbanPasswordChange::class)(User::factory()->pimpinan()->create()), AuthorizationException::class);
+        Livewire::actingAs(User::factory()->bagianUmum()->create())->test(Pengguna::class)->assertForbidden();
     }
 
     public function test_non_admin_forbidden(): void

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Auth\RequireIrbanPasswordChange;
 use App\Actions\Pengguna\AturUlangKataSandi;
 use App\Actions\Pengguna\SimpanPengguna;
 use App\Enums\Role;
@@ -45,6 +46,8 @@ class Pengguna extends Component
     public ?int $resetId = null;
 
     public string $sementara = '';
+
+    public bool $wajibOpen = false;
 
     public function mount(): void
     {
@@ -125,6 +128,17 @@ class Pengguna extends Component
         $this->dispatch('toast', type: 'success', message: "Kata sandi {$u->name} diatur ulang. Pengguna wajib menggantinya saat masuk berikutnya.");
     }
 
+    public function wajibkanIrban(RequireIrbanPasswordChange $action): void
+    {
+        Gate::authorize('viewAny', User::class);
+        $jumlah = $action(auth()->user());
+
+        $this->wajibOpen = false;
+        $this->dispatch('toast', type: $jumlah ? 'success' : 'info', message: $jumlah
+            ? "{$jumlah} akun Irban wajib mengganti kata sandi saat masuk berikutnya."
+            : 'Tidak ada akun Irban.');
+    }
+
     public function render()
     {
         Gate::authorize('viewAny', User::class);
@@ -137,6 +151,7 @@ class Pengguna extends Component
             'roles' => collect(Role::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all(),
             'irbanOptions' => Irban::orderBy('nama')->pluck('nama', 'id')->all(),
             'resetting' => $this->resetId ? User::find($this->resetId) : null,
+            'jumlahIrban' => User::where('role', Role::Irban)->count(),
         ]);
     }
 }

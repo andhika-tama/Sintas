@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Aktivitas;
 use App\Models\Irban;
 use App\Models\IrbanTahunan;
 use App\Models\IrbanWilayah;
@@ -72,7 +73,11 @@ class LabelAktivitas
         'profil.hapus_latar' => 'Gambar latar dihapus',
         'profil.kata_sandi' => 'Kata sandi diubah',
         'pengguna.kata_sandi' => 'Kata sandi diatur ulang',
+        'pengguna.wajib_ganti_kata_sandi' => 'Diwajibkan ganti kata sandi',
     ];
+
+    /** Columns holding a pegawai id: the log detail shows the pegawai's name instead of the id (1.3.1). */
+    public const KOLOM_PEGAWAI = ['diinput_oleh', 'ppj_pegawai_id', 'penandatangan_pegawai_id', 'pegawai_id'];
 
     private const JENIS_IMPOR = ['spt' => 'SPT data lama', 'pegawai' => 'Pegawai', 'pkpt' => 'Item PKPT'];
 
@@ -96,6 +101,29 @@ class LabelAktivitas
     public static function waktu(CarbonInterface $waktu): string
     {
         return $waktu->copy()->setTimezone('Asia/Jakarta')->translatedFormat('d F Y H.i').' WIB';
+    }
+
+    /**
+     * id => nama_bergelar of every pegawai named in the old/new values of these rows, in one query.
+     *
+     * @param  iterable<Aktivitas>  $aktivitas
+     * @return array<int, string>
+     */
+    public static function namaPegawai(iterable $aktivitas): array
+    {
+        $id = [];
+        foreach ($aktivitas as $a) {
+            foreach (['old', 'attributes'] as $sisi) {
+                foreach (self::KOLOM_PEGAWAI as $k) {
+                    $v = $a->properties->get($sisi)[$k] ?? null;
+                    if (is_numeric($v)) {
+                        $id[(int) $v] = true;
+                    }
+                }
+            }
+        }
+
+        return $id ? Pegawai::whereKey(array_keys($id))->pluck('nama_bergelar', 'id')->all() : [];
     }
 
     public static function jenisImpor(string $jenis): string

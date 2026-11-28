@@ -1,6 +1,6 @@
 {{-- One activity-log row of the compact table (admin.md "Log Aktivitas"): Waktu with a disclosure button, Pengguna, Diinput oleh, Aksi, Objek, IP, plus a detail row
      with the diff `Kolom | Lama | Baru` in the mono font (or one readable line for an impor). Read-only; no motion (DESIGN §7.5). Goes inside <x-ui.table grouped>. --}}
-@props(['a'])
+@props(['a', 'pegawai' => []])
 
 @php
     use App\Models\Spt;
@@ -12,7 +12,8 @@
     $kolom = array_values(array_unique([...array_keys($lama), ...array_keys($baru)]));
     $impor = $a->log_name === 'impor' && $props->has('jumlah');
     $adaDetail = $impor || $kolom;
-    $nilai = fn ($v, $k = '') => $v === null ? '—' : (is_array($v) ? (in_array($k, ['objek', 'anggota'], true) ? ($v === [] ? '—' : implode(', ', $v)) : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) : (is_bool($v) ? ($v ? 'true' : 'false') : (string) $v));
+    // A pegawai foreign key shows the name (LabelAktivitas::namaPegawai, prefetched by the page); an unknown id keeps "#id".
+    $nilai = fn ($v, $k = '') => $v === null ? '—' : (in_array($k, LabelAktivitas::KOLOM_PEGAWAI, true) && is_numeric($v) ? ($pegawai[(int) $v] ?? '#'.$v) : (is_array($v) ? (in_array($k, ['objek', 'anggota'], true) ? ($v === [] ? '—' : implode(', ', $v)) : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) : (is_bool($v) ? ($v ? 'true' : 'false') : (string) $v)));
     $idDetail = 'log-detail-'.$a->id;
     $label = LabelAktivitas::objek($a->subject_type, $a->log_name);
     $adalahSpt = $a->subject_type === (new Spt)->getMorphClass() && $a->subject_id;

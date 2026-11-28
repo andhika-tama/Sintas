@@ -1,7 +1,8 @@
-{{-- admin.md "Pengguna": table + create/edit drawer, reset-password modal. No animation on the table (DESIGN §7.5). Status/last-login columns and bulk action not built (see decisions). --}}
+{{-- admin.md "Pengguna": table + create/edit drawer, reset-password modal. No animation on the table (DESIGN §7.5). Status/last-login columns not built (see decisions); the bulk "wajibkan ganti kata sandi" action came in 1.3.1. --}}
 <div>
     <x-ui.page-header title="Pengguna" description="Akun yang dapat masuk ke SINTAS.">
         <x-slot:actions>
+            <x-ui.button type="button" variant="secondary" icon="lock-closed" wire:click="$set('wajibOpen', true)">Wajibkan semua akun Irban mengganti kata sandi</x-ui.button>
             <x-ui.button type="button" icon="plus" wire:click="create">Tambah pengguna</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
@@ -80,6 +81,15 @@
         <x-slot:footer>
             <x-ui.button type="button" variant="secondary" x-on:click="$dispatch('close-modal', { name: 'pengguna-reset' })">Batal</x-ui.button>
             <x-ui.button form="pengguna-reset-form" wire:loading.attr="disabled" wire:target="aturUlang">Atur ulang</x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
+
+    {{-- admin.md "Pengguna": bulk "Wajibkan ganti kata sandi (akun Irban)" behind a confirm modal (RequireIrbanPasswordChange, 1.3.1). --}}
+    <x-ui.modal name="pengguna-wajib" title="Wajibkan ganti kata sandi" size="sm" wire:model="wajibOpen">
+        <p>Semua <strong class="font-semibold">{{ $jumlahIrban }} akun Irban</strong> wajib mengganti kata sandi saat masuk berikutnya. Kata sandi mereka sekarang tetap berlaku sampai diganti, dan sesi "ingat saya" mereka tidak berlaku lagi.</p>
+        <x-slot:footer>
+            <x-ui.button type="button" variant="secondary" x-on:click="$dispatch('close-modal', { name: 'pengguna-wajib' })">Batal</x-ui.button>
+            <x-ui.button type="button" wire:click="wajibkanIrban" wire:loading.attr="disabled" wire:target="wajibkanIrban">Wajibkan</x-ui.button>
         </x-slot:footer>
     </x-ui.modal>
 </div>

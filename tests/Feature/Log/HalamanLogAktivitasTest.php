@@ -55,6 +55,56 @@ class HalamanLogAktivitasTest extends TestCase
         Livewire::actingAs($this->user(Role::Admin))->test(LogAktivitas::class)->assertSee('Objek A, Objek B')->assertDontSee('["Objek A"');
     }
 
+    public function test_kunci_asing_pegawai_tampil_sebagai_nama(): void
+    {
+        $lama = Pegawai::factory()->create(['nama_bergelar' => 'Penginput Lama Uji']);
+        $baru = Pegawai::factory()->create(['nama_bergelar' => 'Penginput Baru Uji']);
+        $ppj = Pegawai::factory()->create(['nama_bergelar' => 'PPJ Uji']);
+        $admin = $this->user(Role::Admin);
+        $this->bersih();
+        $this->baris(['event' => 'updated', 'properties' => [
+            'old' => ['diinput_oleh' => $lama->id, 'ppj_pegawai_id' => null, 'penandatangan_pegawai_id' => 999999],
+            'attributes' => ['diinput_oleh' => $baru->id, 'ppj_pegawai_id' => $ppj->id, 'penandatangan_pegawai_id' => $ppj->id, 'uraian' => '42'],
+        ]]);
+        $this->baris(['event' => 'created', 'properties' => ['attributes' => ['pegawai_id' => (string) $lama->id]]]);
+
+        $html = Livewire::actingAs($admin)->test(LogAktivitas::class)->html();
+        foreach (['Penginput Lama Uji', 'Penginput Baru Uji', 'PPJ Uji', '#999999', '>42<'] as $s) {
+            $this->assertStringContainsString($s, $html);
+        }
+        foreach ([$lama->id, $baru->id, $ppj->id] as $id) {
+            $this->assertStringNotContainsString('break-words">'.$id.'<', $html);
+        }
+        $this->assertSame(2, substr_count($html, 'Penginput Lama Uji')); // lama diinput_oleh + pegawai_id (string id)
+    }
+
+    public function test_nama_pegawai_diambil_dengan_satu_query(): void
+    {
+        $admin = $this->user(Role::Admin);
+        $this->bersih();
+        $hitung = function () use ($admin) {
+            DB::enableQueryLog();
+            Livewire::actingAs($admin)->test(LogAktivitas::class);
+            $n = count(DB::getQueryLog());
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+
+            return $n;
+        };
+        $tambah = function (int $n) {
+            for ($i = 0; $i < $n; $i++) {
+                $this->baris(['event' => 'updated', 'properties' => [
+                    'old' => ['diinput_oleh' => Pegawai::factory()->create()->id], 'attributes' => ['ppj_pegawai_id' => Pegawai::factory()->create()->id]]]);
+            }
+            // Creating the fixture pegawai logs rows caused by the admin left signed in by Livewire::actingAs; only the rows above count.
+            Aktivitas::where('subject_type', (new Pegawai)->getMorphClass())->delete();
+        };
+        $tambah(1);
+        $sedikit = $hitung();
+        $tambah(20);
+        $this->assertSame($sedikit, $hitung());
+    }
+
     public function test_akses(): void
     {
         $admin = User::factory()->admin()->create();

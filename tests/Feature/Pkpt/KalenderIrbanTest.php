@@ -145,6 +145,17 @@ class KalenderIrbanTest extends TestCase
         $this->assertStringNotContainsString('id="detail-p-', $html);
     }
 
+    public function test_card_name_may_wrap_after_a_slash_and_stays_escaped(): void
+    {
+        // Chromium offers no break after "/", so "Desa/Keuangan" was cut mid-word in a narrow cell.
+        $html = view('components.app.partials.kalender-kartu', ['i' => [
+            'id' => 1, 'jenis' => ['nama' => 'Desa/Keuangan <b>', 'warna' => '#000000'],
+            'direvisi' => false, 'keterangan' => null,
+        ]])->render();
+
+        $this->assertStringContainsString('Desa/<wbr>Keuangan &lt;b&gt;', $html);
+    }
+
     public function test_cards_carry_the_shared_focus_target_so_the_host_does_not_know_data_kartu(): void
     {
         $id = $this->item('2026-06-29')->id;

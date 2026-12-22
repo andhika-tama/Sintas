@@ -1,5 +1,5 @@
 {{-- PKPT calendar in the Sistem B grid (spec Tugas B.3): legend, then month blocks × Minggu 1–5 (MingguPkpt, from KalenderPkpt::untuk).
-     ≥1280 two blocks per row, 768–1279 one per row (5 columns kept; 2 columns at 1024 leave ~40px cells beside the sidebar), <768 accordion month cards with vertical week sections.
+     ≥1536 two blocks per row, 768–1535 one per row (5 columns kept; two blocks below 1536 leave ~67px for names beside the sidebar and break words), <768 accordion month cards with vertical week sections.
      A card opens the item detail: popover ≥768, x-ui.drawer bottom sheet <768 (Alpine `kalenderPkpt`, resources/js/kalender.js).
      `aksi`: Livewire method of the host page called with the item id for "Ajukan Perubahan Penugasan" (null = read-only).
      `riwayat`: PerubahanPkpt::riwayatItemUntuk() keyed by item id, shown in the detail (x-app.riwayat-perubahan).
@@ -29,7 +29,7 @@
     </div>
 
     {{-- ≥768: month blocks with a 5-column week table. --}}
-    <div class="mt-4 grid gap-4 max-md:hidden xl:grid-cols-2">
+    <div class="mt-4 grid gap-4 max-md:hidden 2xl:grid-cols-2">
         @foreach ($kalender as $b)
             <section wire:key="kal-{{ $tahun }}-{{ $b['bulan'] }}" aria-labelledby="{{ $id }}-bulan-g-{{ $b['bulan'] }}" class="min-w-0 rounded-lg border border-neutral-200 bg-white shadow-xs">
                 <h3 id="{{ $id }}-bulan-g-{{ $b['bulan'] }}" class="px-4 py-2.5 text-base font-semibold text-neutral-900">{{ $b['nama'] }} {{ $tahun }}</h3>

@@ -1,6 +1,6 @@
 # Dokumentasi SINTAS
 
-Dokumentasi ini berlaku untuk SINTAS versi 1.3.1. Pilih berdasarkan yang sedang Anda butuhkan.
+Dokumentasi ini berlaku untuk SINTAS versi 1.3.2. Pilih berdasarkan yang sedang Anda butuhkan.
 
 | Saya ingin… | Baca | Jenis |
 |---|---|---|

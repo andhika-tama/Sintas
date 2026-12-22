@@ -18,6 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $judul }} · SINTAS</title>
     @include('partials.ikon')
+    @include('partials.font')
     @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-dvh bg-neutral-25">

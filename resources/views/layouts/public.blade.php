@@ -17,6 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' · ' : '' }}Inspektorat Daerah Kabupaten Muara Enim</title>
     @include('partials.ikon')
+    @include('partials.font')
     @vite(['resources/css/app.css', 'resources/js/public.js'])
     @livewireStyles
     {{-- Without JS Alpine never lifts x-cloak: the Jadwal views (data-tampilan) must still show their content. --}}

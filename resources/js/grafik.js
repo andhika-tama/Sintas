@@ -35,6 +35,8 @@ async function muatChart() {
         d.plugins.legend.labels.usePointStyle = true;
         d.locale = 'id-ID';
     }
+    // A canvas is not redrawn when a font arrives, so wait first; a failed font must not stop the chart.
+    await Promise.allSettled(['12px Inter', '600 12px Inter', '700 20px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f)));
     return chartJs;
 }
 

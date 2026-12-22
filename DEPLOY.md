@@ -750,7 +750,7 @@ Untuk presentasi di mesin lokal atau server demo, **bukan produksi**:
 php artisan migrate:fresh --seed
 ```
 
-Akun demo (kata sandi semuanya `password`, hanya dibuat di lingkungan non-produksi): `admin` (Admin), `pimpinan` (Pimpinan), `bagianumum` (Bagian Umum), `irban1` sampai `irban5` (Irban I sampai V). Ganti atau hapus bila server demo dapat dijangkau dari internet.
+Akun demo (kata sandi semuanya `password`, hanya dibuat di lingkungan non-produksi): `admin` (Admin), `pimpinan` dan `sekretaris` (Pimpinan), `bagianumum` (Bagian Umum), `irban1` sampai `irban4` (Irban I sampai IV), `irsus` (Irban Khusus), dan `sekretariat` (Sekretariat). Ganti atau hapus bila server demo dapat dijangkau dari internet.
 
 `KinerjaSeeder` hanya untuk pengukuran kinerja di mesin pengembang (±5.000 SPT) dan menolak berjalan di `APP_ENV=production`.
 

@@ -42,4 +42,5 @@ design/
 !README.md
 !DEPLOY.md
 !NOTES.md
+!/docs/manual/*.md
 /scripts/

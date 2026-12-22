@@ -12,7 +12,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24.22.1%2B-5FA04E?logo=nodedotjs&logoColor=white)
 
-[Gambaran umum](#gambaran-umum) · [Fitur](#fitur) · [Memulai](#memulai) · [Struktur kode](#struktur-kode) · [Deploy](#deploy)
+[Gambaran umum](#gambaran-umum) · [Fitur](#fitur) · [Memulai](#memulai) · [Dokumentasi](#dokumentasi) · [Struktur kode](#struktur-kode) · [Deploy](#deploy)
 
 </div>
 
@@ -53,10 +53,10 @@ Selama belum Selesai, SPT bernomor dapat dibatalkan Bagian Umum atau Irban pemil
 - **Halaman publik**: Beranda, Jadwal PKPT, dan Realisasi, dengan cache agregat yang disegarkan tiap tengah malam.
 - **Impor data lama** (pegawai, item PKPT, SPT) dari template Excel.
 - **Log aktivitas** (siapa, apa, dari IP mana), termasuk "Diinput oleh" untuk akun Irban bersama.
-- **Cadangan otomatis** basis data dan berkas, terenkripsi.
+- **Cadangan otomatis** basis data dan berkas, terenkripsi bila `BACKUP_ARCHIVE_PASSWORD` diisi.
 
 > [!IMPORTANT]
-> Halaman publik tidak pernah menampilkan nama pegawai, NIP, nomor SPT, objek di bawah kecamatan, kendala, komentar, dokumen, atau realisasi dana.
+> Halaman publik tidak pernah menampilkan nama pegawai, NIP, kendala, komentar, dokumen, atau realisasi dana. Nomor SPT dan nama objek di bawah kecamatan disembunyikan secara bawaan; hanya Admin yang dapat menampilkannya lewat Pengaturan Sistem.
 
 ### Peran pengguna
 
@@ -73,7 +73,7 @@ Selama belum Selesai, SPT bernomor dapat dibatalkan Bagian Umum atau Irban pemil
 ### Prasyarat
 
 - PHP 8.5.12+ dengan Composer
-- Node.js 24.22.1+ (hanya untuk build aset; lihat `.nvmrc`)
+- Node.js 24.22.1+ seri 24 (hanya untuk build aset; lihat `.nvmrc`)
 - SQLite untuk lokal; MySQL 8 atau MariaDB 10.6+ di produksi
 
 ### Instalasi
@@ -81,19 +81,17 @@ Selama belum Selesai, SPT bernomor dapat dibatalkan Bagian Umum atau Irban pemil
 ```bash
 composer setup                     # install, .env, key, migrate, npm install, build
 php artisan migrate:fresh --seed   # data demo (lokal saja)
-composer dev                       # server pengembangan
+composer dev                       # server web, antrean, dan Vite
 ```
 
-`.env.example` memakai SQLite, antrean `database`, email `log`, locale `id`, dan zona `Asia/Jakarta`. Ekspor besar dan email membutuhkan worker:
+Buka <http://localhost:8000>, lalu ikuti [tutorial SPT pertama](docs/manual/tutorial.md) untuk mencoba alurnya.
 
-```bash
-php artisan queue:work
-```
+`.env.example` memakai SQLite, antrean `database`, email `log`, locale `id`, dan zona `Asia/Jakarta`. Ekspor besar dan email membutuhkan pekerja antrean. `composer dev` sudah menjalankannya; bila memakai `php artisan serve`, jalankan `php artisan queue:work` di terminal lain.
 
 Akun demo (kata sandi `password`, tidak dibuat di produksi): `admin`, `pimpinan`, `sekretaris`, `bagianumum`, `irban1` sampai `irban4`, `irsus`, dan `sekretariat`. Akun admin produksi dibuat dengan `php artisan sintas:buat-admin {username}`.
 
 > [!WARNING]
-> `migrate:fresh` menghapus semua data, termasuk log aktivitas. Jangan pernah menjalankannya di produksi.
+> `migrate:fresh` menghapus semua data, termasuk log aktivitas. Di luar produksi, `--seed` juga menghapus PDF SPT yang tidak dirujuk data baru. Jangan pernah menjalankannya di produksi.
 
 ### Tes
 
@@ -101,7 +99,17 @@ Akun demo (kata sandi `password`, tidak dibuat di produksi): `admin`, `pimpinan`
 composer test
 ```
 
-Tes PHPUnit ada di `tests/Feature` (per modul: Spt, Pkpt, Rekap, Ekspor, Publik, Keamanan, dan lainnya) dan `tests/Unit`.
+Tes PHPUnit ada di `tests/Feature` (per modul: Spt, Pkpt, Rekap, Ekspor, Publik, Keamanan, dan lainnya) dan `tests/Unit`. Bawaannya memakai SQLite di memori. Cara menguji dengan MySQL ada di [panduan pengembang](docs/manual/panduan-pengembang.md#menjalankan-tes).
+
+## Dokumentasi
+
+| Untuk | Dokumen |
+|---|---|
+| Pengguna | Panduan [Irban](docs/manual/panduan-irban.md), [Bagian Umum](docs/manual/panduan-bagian-umum.md), [Pimpinan](docs/manual/panduan-pimpinan.md), dan [Admin](docs/manual/panduan-admin.md) |
+| Pengembang | [Tutorial](docs/manual/tutorial.md), [arsitektur](docs/manual/arsitektur.md), dan [panduan pengembang](docs/manual/panduan-pengembang.md) |
+| Rujukan | [Aturan bisnis](docs/manual/referensi-aturan.md) dan [referensi teknis](docs/manual/referensi-teknis.md) |
+
+Daftar lengkap dan istilah ada di [indeks dokumentasi](docs/manual/README.md).
 
 ## Struktur kode
 
@@ -147,6 +155,8 @@ Ikuti [DEPLOY.md](DEPLOY.md): kebutuhan server, konfigurasi `.env`, cron, queue 
 > Mitigasi CVE-2026-115560 (`public/.user.ini`) masih berlaku sampai PHP merilis tambalan. Langkah setelah tambalan ada di [NOTES.md](NOTES.md).
 
 ## Konvensi
+
+Ringkasan; selengkapnya di [panduan pengembang](docs/manual/panduan-pengembang.md#konvensi).
 
 - Antarmuka dalam Bahasa Indonesia; tanggal `d F Y`; zona waktu Asia/Jakarta.
 - Status selalu tampil dengan ikon dan label (`x-app.status-badge`, `x-app.flag`), tidak hanya warna.

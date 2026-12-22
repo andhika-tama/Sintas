@@ -1,6 +1,7 @@
 {{-- Kotak Masuk Pengajuan (design/dashboard/bagian-umum.md "Inbox", _shared.md §3/§5). ≥1280: list 40% + detail 60% side by side; 768–1279: full-width list,
      detail as a right drawer (no slide: the ≤220ms drawer motion is optional and this role has none); <768: cards, the detail replaces the list as a full page.
      Keyboard: resources/js/kotak-masuk.js (listbox with aria-activedescendant; J/K/T/R/X/? toggleable, never inside fields or modals).
+     At ≥1280 the list column is narrow, so a row stacks like <768: badge and date, then irban + jenis full width.
      No animation anywhere here (DESIGN §7.5); loading only dims the detail pane. --}}
 @use('App\Support\Tanggal')
 @php
@@ -62,14 +63,14 @@
                             aria-selected="{{ $s->id === $this->pilih ? 'true' : 'false' }}" x-bind:data-aktif="aktif === {{ $s->id }} || null"
                             x-on:click="aktif = {{ $s->id }}; pilih({{ $s->id }})"
                             @class([
-                                'flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 text-sm text-neutral-900 md:min-h-11 md:flex-nowrap',
+                                'flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 text-sm text-neutral-900 md:min-h-11 md:flex-nowrap xl:flex-wrap',
                                 'max-md:rounded-lg max-md:border max-md:border-neutral-200 max-md:p-4 max-md:shadow-xs',
                                 'group-focus-visible:data-aktif:outline-2 group-focus-visible:data-aktif:-outline-offset-2 group-focus-visible:data-aktif:outline-mint-600',
                                 'bg-mint-50 shadow-[inset_3px_0_0_var(--color-mint-700)]' => $s->id === $this->pilih,
                                 'bg-white hover:bg-neutral-50' => $s->id !== $this->pilih,
                             ])>
                             <x-app.status-badge :status="$s->status()" class="shrink-0" />
-                            <div class="min-w-0 flex-1 max-md:basis-full max-md:order-last">
+                            <div class="min-w-0 flex-1 max-md:basis-full max-md:order-last xl:basis-full xl:order-last">
                                 <p class="truncate font-medium">{{ $s->irban->nama }}</p>
                                 @if ($s->namaJenis())
                                     <x-app.type-chip :color="$s->jenisPenugasan?->warna" :label="$s->namaJenis()" class="max-w-full !text-xs" />
@@ -78,7 +79,7 @@
                                 @endif
                                 <p class="mt-1 line-clamp-2 text-neutral-600 md:hidden">{{ $s->uraian_untuk }}</p>
                             </div>
-                            <div class="shrink-0 text-right text-xs tabular-nums max-md:ml-auto">
+                            <div class="shrink-0 text-right text-xs tabular-nums max-md:ml-auto xl:ml-auto">
                                 <p class="text-neutral-900">{{ $s->diajukan_pada?->setTimezone('Asia/Jakarta')->translatedFormat('d F Y') }}</p>
                                 <p class="text-neutral-500"><span class="sr-only">Umur pengajuan: </span>{{ $umur($s) }}</p>
                             </div>

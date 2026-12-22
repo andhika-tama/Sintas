@@ -45,4 +45,11 @@ class FontTest extends TestCase
             $this->assertStringContainsString('href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin', $html);
         }
     }
+
+    public function test_every_layout_preloads_the_fonts(): void
+    {
+        foreach (['layouts/app', 'layouts/auth', 'layouts/public', 'errors/layout'] as $layout) {
+            $this->assertStringContainsString("@include('partials.font')", file_get_contents(resource_path("views/{$layout}.blade.php")), $layout);
+        }
+    }
 }

@@ -253,5 +253,8 @@ class TimTest extends TestCase
         $this->assertSame('Tim 1', $tim->nama);
         $this->assertSame(['supervisor_dalnis', 'ketua', 'anggota', 'anggota'], $tim->anggota->map(fn ($m) => $m->peran_default->value)->all());
         $this->assertSame(1, Tim::count());
+        $this->assertSame(TimSeeder::NAMA, $tim->anggota->map(fn ($m) => $m->pegawai->nama_bergelar)->all());
+        $this->assertSame(['Auditor'], $tim->anggota->map(fn ($m) => $m->pegawai->jabatan)->unique()->values()->all());
+        $this->assertSame(4, Pegawai::count());
     }
 }

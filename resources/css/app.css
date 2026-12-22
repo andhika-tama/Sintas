@@ -78,12 +78,13 @@ body { @apply bg-neutral-25 text-neutral-900 font-sans antialiased; }
 .ken-burns { animation: ken-burns var(--dur-kenburns) linear forwards; }
 .hero-jeda .ken-burns { animation-play-state: paused; }
 
-html.motion-ready [data-motion="stagger"]:not([data-motion-done]) > *,
-html.motion-ready [data-motion="fade-up"]:not([data-motion-done]),
-html.motion-ready [data-motion="hero"]:not([data-motion-done]) [data-hero-part] { opacity: 0; }
-html.motion-ready [data-motion="bars"]:not([data-motion-done]) [data-bar] { transform: scaleX(0); transform-origin: left; }
-@media (prefers-reduced-motion: reduce) {
-  html.motion-ready [data-motion] *, html.motion-ready [data-motion] { opacity: 1 !important; transform: none !important; }
+/* Hidden start states for motion.js, only where motion may run: reduced motion never hides anything, so it needs no override
+   (a blanket `[data-motion] * { opacity: 1 !important }` also revealed the native checkbox inside x-ui.switch). */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ready [data-motion="stagger"]:not([data-motion-done]) > *,
+  html.motion-ready [data-motion="fade-up"]:not([data-motion-done]),
+  html.motion-ready [data-motion="hero"]:not([data-motion-done]) [data-hero-part] { opacity: 0; }
+  html.motion-ready [data-motion="bars"]:not([data-motion-done]) [data-bar] { transform: scaleX(0); transform-origin: left; }
 }
 
 /* DESIGN §6: focus ring for every interactive element; inputs override it with their own ring utilities. */

@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
 // Dev only, like UserSeeder. Irban I for the current year: Komposisi (PPJ + 3 anggota, needed by "Diinput oleh") and Tim 1 (1 Supervisor/Dalnis, 1 Ketua, 2 Anggota).
 class TimSeeder extends Seeder
 {
+    /** Sample pegawai of Irban I, distinct from the names in DemoPresentasiSeeder and TimDemoSeeder. */
+    public const NAMA = ['Herman Susanto, S.E., M.M.', 'Nur Aisyah, S.Ak.', 'Dedi Firmansyah, S.H.', 'Putri Melati, S.E.'];
+
     public function run(): void
     {
         $irban = Irban::where('nama', 'Irban I')->first();
@@ -21,8 +24,8 @@ class TimSeeder extends Seeder
         }
 
         $pegawai = Pegawai::where('aktif', true)->orderBy('id')->limit(4)->get();
-        if ($pegawai->count() < 4) {
-            $pegawai = $pegawai->concat(Pegawai::factory()->count(4 - $pegawai->count())->create());
+        foreach (array_slice(self::NAMA, $pegawai->count()) as $nama) {
+            $pegawai->push(Pegawai::factory()->create(['nama_bergelar' => $nama, 'jabatan' => 'Auditor']));
         }
 
         // Demo: the first two pegawai get an address, the rest stay empty (to try both cases).

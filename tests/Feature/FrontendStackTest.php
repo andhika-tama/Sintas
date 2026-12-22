@@ -28,6 +28,20 @@ class FrontendStackTest extends TestCase
         }
     }
 
+    public function test_motion_hidden_states_exist_only_where_motion_may_run(): void
+    {
+        $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/app.css');
+        // Comments that open a line only: the @source globs contain "/*" too.
+        $css = preg_replace('~^\s*/\*.*?\*/~ms', '', $css);
+
+        $this->assertStringNotContainsString('[data-motion] *', $css);
+        $this->assertSame(1, preg_match('~@media \(prefers-reduced-motion: no-preference\) \{.*?\n\}~s', $css, $blok));
+        foreach (['stagger', 'fade-up', 'hero', 'bars'] as $preset) {
+            $this->assertStringContainsString('html.motion-ready [data-motion="'.$preset.'"]', $blok[0]);
+        }
+        $this->assertStringNotContainsString('html.motion-ready', str_replace($blok[0], '', $css));
+    }
+
     public function test_app_js_does_not_import_motion(): void
     {
         $js = file_get_contents(dirname(__DIR__, 2).'/resources/js/app.js');

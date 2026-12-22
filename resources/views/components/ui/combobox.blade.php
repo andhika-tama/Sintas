@@ -38,7 +38,7 @@
         <span>{{ $label }}@if ($required)<span class="text-danger-700" aria-hidden="true"> *</span><span class="sr-only"> (wajib)</span>@endif</span>
     </label>
 
-    <div class="flex min-h-12 w-full flex-wrap items-center gap-1.5 rounded-md border bg-white px-2 py-1.5 focus-within:border-mint-700 focus-within:ring-2 focus-within:ring-mint-600 lg:min-h-10 {{ $error ? 'border-danger-700' : 'border-border-strong' }}">
+    <div class="flex min-h-12 w-full flex-wrap items-center gap-1.5 rounded-md border bg-white px-2 {{ $multiple ? 'py-1.5' : '' }} focus-within:border-mint-700 focus-within:ring-2 focus-within:ring-mint-600 lg:min-h-10 {{ $error ? 'border-danger-700' : 'border-border-strong' }}">
         @if ($multiple)
             <template x-for="v in selected" :key="v">
                 <span class="inline-flex max-w-full items-center gap-1 rounded-md border border-neutral-200 bg-neutral-100 py-0.5 pr-0.5 pl-2 text-sm text-neutral-900">
